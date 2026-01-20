@@ -151,6 +151,82 @@ def is_list_question(question):
         "اذكر", "عدد", "ما هي", "ما هو",
         "أنواع", "أقسام", "قانون", "مراحل"
     ]
+    
+# ================== Identity ==================
+BOT_IDENTITY_QUESTIONS = [
+    "انت مين", "مين انت", "اسمك ايه",
+    "انت ايه", "بتشتغل ايه"
+]
+
+def is_identity_question(question):
+    q = question.strip().lower()
+    return any(k in q for k in BOT_IDENTITY_QUESTIONS)
+
+    # ================== Cipher Detection ==================
+def detect_cipher_type(text):
+    if "بسيطة" in text:
+        return "simple"
+    if "معكوسة" in text:
+        return "reverse"
+    if "يسوع" in text:
+        return "jesus"
+    if "تصاعدية" in text:
+        return "ascending"
+    if "مربعة" in text:
+        return "square"
+    if "مثلثة" in text:
+        return "triangle"
+    return None
+    
+def is_semaphore_question(text):
+    return "سيمافور" in text or "الاعلام" in text
+
+def is_morse_question(text):
+    return "مورس" in text
+# ================== Cipher Solvers ==================
+ARABIC_LETTERS = list("ابتثجحخدذرزسشصضطظعغفقكلمنهوي")
+
+REVERSE_MAP = {
+    ARABIC_LETTERS[i]: ARABIC_LETTERS[-(i+1)]
+    for i in range(len(ARABIC_LETTERS))
+}
+
+def reverse_cipher(text):
+    return "".join(REVERSE_MAP.get(ch, ch) for ch in text)
+
+SIMPLE_TABLE = {
+    1:"أ",2:"ب",3:"ت",4:"ث",5:"ج",6:"ح",7:"خ",
+    8:"د",9:"ذ",10:"ر",11:"ز",12:"س",13:"ش",
+    14:"ص",15:"ض",16:"ط",17:"ظ",18:"ع",19:"غ",
+    20:"ف",21:"ق",22:"ك",23:"ل",24:"م",25:"ن",
+    26:"ه",27:"و",28:"ي"
+}
+
+def simple_cipher_decode(text):
+    nums = re.findall(r"\d+", text)
+    return "".join(SIMPLE_TABLE.get(int(n), "") for n in nums)
+
+def jesus_cipher_decode(text):
+    return "⚠️ شفرة يسوع تحتاج جدول المنهج اليدوي ولا يمكن فكها تلقائيًا بدون المفتاح."
+
+def ascending_cipher_decode(text):
+    return "⚠️ الشفرة التصاعدية تعتمد على مفتاح عددي حسب المنهج."
+
+def square_cipher_decode(text):
+    return "⚠️ الشفرة المربعة تعتمد على شكل ثابت بالمنهج."
+
+def triangle_cipher_decode(text):
+    return "⚠️ الشفرة المثلثة تعتمد على الرسم الاتجاهي بالمنهج."
+
+# ================== Typing Animation ==================
+def type_writer(text, widget, tag="bot", delay=15):
+    def write(i=0):
+        if i < len(text):
+            widget.insert(tk.END, text[i], tag)
+            widget.see(tk.END)
+            widget.after(delay, write, i + 1)
+    write()
+
 # ================== Send Message ==================
 
     return any(k in question for k in keywords)
@@ -184,6 +260,44 @@ def send_message(event=None):
 
     chat_box.insert(tk.END, f"أنت: {user_input}\n", "user")
     entry.delete(0, tk.END)
+
+     cipher_type = detect_cipher_type(user_input)
+
+    if cipher_type == "reverse":
+        type_writer(reverse_cipher(user_input) + "\n\n", chat_box)
+        return
+
+    if cipher_type == "simple":
+        type_writer(simple_cipher_decode(user_input) + "\n\n", chat_box)
+        return
+
+    if cipher_type == "jesus":
+        type_writer(jesus_cipher_decode(user_input) + "\n\n", chat_box)
+        return
+
+    if cipher_type == "ascending":
+        type_writer(ascending_cipher_decode(user_input) + "\n\n", chat_box)
+        return
+
+    if cipher_type == "square":
+        type_writer(square_cipher_decode(user_input) + "\n\n", chat_box)
+        return
+
+    if cipher_type == "triangle":
+        type_writer(triangle_cipher_decode(user_input) + "\n\n", chat_box)
+        return
+
+    if is_semaphore_question(user_input):
+        type_writer("🚩 شرح السيمافور موجود في المنهج.\n\n", chat_box)
+        return
+
+    if is_morse_question(user_input):
+        type_writer("📡 شرح شفرة مورس موجود في المنهج.\n\n", chat_box)
+        return
+
+    if is_identity_question(user_input):
+        type_writer("👤 أنا قائد كشفي متخصص في شرح المنهج.\n\n", chat_box)
+        return
 
     if not pdf_chunks:
         chat_box.insert(
@@ -245,8 +359,8 @@ def send_message(event=None):
 
 # ================== UI ==================
 root = tk.Tk()
-root.title("🤖 Scout PDF Chatbot")
-root.configure(bg="black")
+root.title("🤖 Scout Chatbot")
+root.configure(bg="#0f172a")
 
 chat_box = scrolledtext.ScrolledText(
     root,
